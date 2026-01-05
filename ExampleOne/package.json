@@ -10,11 +10,9 @@
     "test": "jest"
   },
   "dependencies": {
-    "@cometchat/chat-sdk-react-native": "^4.0.17",
-    "@cometchat/chat-uikit-react-native": "^5.2.6",
-    "@react-native/new-app-screen": "0.83.1",
     "react": "19.2.0",
     "react-native": "0.83.1",
+    "@react-native/new-app-screen": "0.83.1",
     "react-native-safe-area-context": "^5.5.2"
   },
   "devDependencies": {
