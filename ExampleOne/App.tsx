@@ -28,14 +28,13 @@ const UIKIT_SETTINGS: UIKitSettings = {
   appId: "275166c6886e4a4d",
   authKey: "30b8ed1aeff456bc57de6b1d7e5a8dd7ea5464bc",
   region: "in",
-  subscriptionType: CometChat.AppSettings.SUBSCRIPTION_TYPE_ALL_USERS,
+  subscriptionType: "ALL_USERS",
 };
 
 // Global handler for unhandled promise rejections from CometChat SDK
-const originalHandler = (global as any).ErrorUtils?.getGlobalHandler?.();
-if ((global as any).ErrorUtils) {
-  (global as any).ErrorUtils.setGlobalHandler((error: any, isFatal: boolean) => {
-    // Suppress CometChat "mark as read" errors
+const originalHandler = (globalThis as any).ErrorUtils?.getGlobalHandler?.();
+if ((globalThis as any).ErrorUtils) {
+  (globalThis as any).ErrorUtils.setGlobalHandler((error: any, isFatal: boolean) => {
     if (error?.message?.includes('marking a message as read') || 
         error?.code === 'UNKNOWN_ERROR_OCCURRED') {
       console.log('Suppressed CometChat SDK error:', error?.message);
