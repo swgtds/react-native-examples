@@ -1,4 +1,4 @@
-package com.exampletwo
+package com.exampleone
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -1,4 +1,4 @@
-package com.exampletwo
+package com.exampleone
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
