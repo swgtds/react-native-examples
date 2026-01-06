@@ -8,21 +8,15 @@ import {
   Alert,
   Platform,
   PermissionsAndroid,
-  LogBox
+  LogBox,
 } from 'react-native';
-import {
-  SafeAreaProvider,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { CometChatUIKit, UIKitSettings } from "@cometchat/chat-uikit-react-native";
 import { CometChat } from "@cometchat/chat-sdk-react-native";
 import ConversationMessage from './src/ConversationMessage';
 
-// Suppress known CometChat SDK warnings
-LogBox.ignoreLogs([
-  'Unknown error occurred while marking a message as read',
-  'UNKNOWN_ERROR_OCCURRED',
-]);
+LogBox.ignoreLogs(['UNKNOWN_ERROR_OCCURRED']);
 
 const UIKIT_SETTINGS: UIKitSettings = {
   appId: "275166c6886e4a4d",
@@ -30,21 +24,6 @@ const UIKIT_SETTINGS: UIKitSettings = {
   region: "in",
   subscriptionType: "ALL_USERS",
 };
-
-// Global handler for unhandled promise rejections from CometChat SDK
-const originalHandler = (globalThis as any).ErrorUtils?.getGlobalHandler?.();
-if ((globalThis as any).ErrorUtils) {
-  (globalThis as any).ErrorUtils.setGlobalHandler((error: any, isFatal: boolean) => {
-    if (error?.message?.includes('marking a message as read') || 
-        error?.code === 'UNKNOWN_ERROR_OCCURRED') {
-      console.log('Suppressed CometChat SDK error:', error?.message);
-      return;
-    }
-    if (originalHandler) {
-      originalHandler(error, isFatal);
-    }
-  });
-}
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -55,34 +34,20 @@ function App() {
   useEffect(() => {
     const loginOrCreateUser = async (uid: string) => {
       try {
-        const user = await CometChatUIKit.login({ uid });
-        console.log("Login successful:", user);
+        await CometChatUIKit.login({ uid });
         setIsLoggedIn(true);
       } catch (loginError: any) {
-        console.log("Login error code:", loginError?.code);
-        
-        // ERR_UID_NOT_FOUND is the standard code for user not found
         if (loginError?.code === "ERR_UID_NOT_FOUND" || loginError?.code === "NOT_FOUND" || loginError?.message?.includes("not found")) {
           try {
-            console.log("Creating user with uid:", uid);
             const newUser = new CometChat.User(uid);
-            newUser.setName("User " + uid); // Set a display name
-            
-            // Note: Creating a user client-side requires an Auth Key with "Auth Only" scope 
-            // turned OFF or "Full Access" (Not recommended for production).
-            // Usually, user creation happens on your backend.
-            const createdUser = await CometChatUIKit.createUser(newUser);
-            console.log("User created:", createdUser);
-            
-            const loggedInUser = await CometChatUIKit.login({ uid });
-            console.log("Login successful after creation:", loggedInUser);
+            newUser.setName("User " + uid);
+            await CometChatUIKit.createUser(newUser);
+            await CometChatUIKit.login({ uid });
             setIsLoggedIn(true);
           } catch (createError: any) {
-            console.error("Create user failed:", createError);
             Alert.alert("Login Failed", "Could not create user: " + createError?.message);
           }
         } else {
-          console.error("Login failed:", loginError);
           Alert.alert("Login Failed", "Please check your user credentials.");
         }
       }
@@ -98,30 +63,21 @@ function App() {
         }
 
         await CometChatUIKit.init(UIKIT_SETTINGS);
-        console.log("CometChat UI Kit initialized successfully");
         setIsInitialized(true);
 
         let loggedInUser = null;
-        
-        // WRAP getLoggedInUser IN TRY/CATCH
-        // This prevents the "Login user not found" error from crashing the whole init
         try {
-            loggedInUser = await CometChatUIKit.getLoggedInUser();
+          loggedInUser = await CometChatUIKit.getLoggedInUser();
         } catch (e) {
-            console.log("No valid session found or user not found on server.");
-            // We treat this as no user logged in
-            loggedInUser = null;
+          loggedInUser = null;
         }
 
         if (loggedInUser) {
-          console.log("User already logged in:", loggedInUser);
           setIsLoggedIn(true);
         } else {
-          // ADD AWAIT HERE so we don't stop loading until login is done
           await loginOrCreateUser("cometchat-uid-1"); 
         }
       } catch (error) {
-        console.error("CometChat initialization failed:", error);
         Alert.alert("Error", "Failed to initialize CometChat.");
       } finally {
         setIsLoading(false);
