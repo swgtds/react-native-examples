@@ -14,7 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { CometChatUIKit, UIKitSettings } from "@cometchat/chat-uikit-react-native";
 import { CometChat } from "@cometchat/chat-sdk-react-native";
-import ConversationMessage from './src/ConversationMessage';
+import ChatScreen from './src/ChatScreen';
 
 LogBox.ignoreLogs(['UNKNOWN_ERROR_OCCURRED']);
 
@@ -112,7 +112,7 @@ function App() {
       <SafeAreaProvider>
         <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
         <View style={styles.container}>
-          <ConversationMessage />
+          <ChatScreen uid="cometchat-uid-2" />
         </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>
